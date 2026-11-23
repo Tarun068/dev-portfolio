@@ -14,6 +14,36 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Intro logo, rebuilt from the client's animation (DP Anime.mp4) by measuring its frames: each half
+   starts 20.66% of the logo's width away along the 60° cut between them (137.9 of the logo's 667.6
+   units) and slides into place while fading in. 1s, one shared easing, fitted to the video within
+   ~0.5%. Lengths are in the logo's SVG units. */
+@theme {
+  --animate-logo-in-left: logo-in-left 1s cubic-bezier(0.35, 0.05, 0, 1) both;
+  --animate-logo-in-right: logo-in-right 1s cubic-bezier(0.35, 0.05, 0, 1) both;
+
+  @keyframes logo-in-left {
+    from {
+      opacity: 0;
+      transform: translate(-68.95px, -119.42px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes logo-in-right {
+    from {
+      opacity: 0;
+      transform: translate(68.95px, 119.42px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
 /* Fonts from the client's Adobe Fonts kit (linked in layout.tsx).
    futura-pt weights: 300 Light, 400 Book, 500 Medium, 600 Demi, 700 Bold, 800 Heavy.
    skia-cc-condensed is the Skia width used for the Bio notes in the PDF. */

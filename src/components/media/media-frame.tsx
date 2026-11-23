@@ -59,6 +59,7 @@ export function MediaFrame({ project, sizes, className, eager, playing = false }
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
           className="object-cover"
+          style={project.posterPosition ? { objectPosition: project.posterPosition } : undefined}
         />
       ) : (
         <Placeholder project={project} />

@@ -40,7 +40,9 @@ export type Project = {
   videoSrc?: string;
   previewSrc?: string;
   poster?: string;
-  /** Show in the home slider. Films and music videos stay on their own pages only (client request). */
+  /** Which part of the poster to keep when a frame crops it (CSS object-position), e.g. "30% 50%". */
+  posterPosition?: string;
+  /** Show in the home slider (currently the films and the music video, client request). */
   featured?: boolean;
   summary?: string;
 };
@@ -102,8 +104,29 @@ export const categories: Category[] = [
 /** A YouTube video: plays in the viewer, with its full-size YouTube thumbnail (1280×720) as the poster. */
 const youtube = (id: string) => ({ youtubeId: id, poster: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` });
 
+/** A Youtube-tab video. Titles are cleaned-up versions of the YouTube titles until the client sends final ones. */
+const ytVideo = (slug: string, title: string, id: string): Project => ({
+  slug,
+  category: "youtube-socials",
+  tab: "youtube",
+  title,
+  shape: "landscape",
+  ...youtube(id),
+});
+
+/** A Socials post: one of the client's designs, opened as an image. */
+const socialPost = (slug: string, title: string, shape: Shape): Project => ({
+  slug,
+  category: "youtube-socials",
+  tab: "socials",
+  title,
+  shape,
+  kind: "image",
+  poster: `/work/socials/${slug}.jpg`,
+});
+
 export const projects: Project[] = [
-  // Films (client list, 2026-11-18)
+  // Films (client list, 2026-11-18). Posters are the client's stills (public/work/films, up to 3840px).
   {
     slug: "katie",
     category: "films",
@@ -112,6 +135,8 @@ export const projects: Project[] = [
     role: "Editor",
     shape: "landscape",
     ...youtube("D8BByEi_fKE"),
+    poster: "/work/films/katie.jpg",
+    featured: true,
     summary: "Katie, an award-winning 48-hour horror film directed by Nathan Edward Wright. Edited by Dev Patel.",
   },
   {
@@ -122,6 +147,8 @@ export const projects: Project[] = [
     role: "Editor & DIT",
     shape: "landscape",
     ...youtube("qwPbjjoTsWw"),
+    poster: "/work/films/the-rat.jpg",
+    featured: true,
     summary: "The Rat, an award-winning student crime film directed by Nathan Edward Wright. Edited by Dev Patel, who was also DIT.",
   },
   {
@@ -132,6 +159,10 @@ export const projects: Project[] = [
     role: "Writer & Editor",
     shape: "landscape",
     ...youtube("0REfNkr_Yt8"),
+    poster: "/work/films/the-visit.jpg",
+    // Narrow frames (the slider on phones) keep the man in the hat instead of the empty middle.
+    posterPosition: "30% 50%",
+    featured: true,
     summary: "The Visit, a short film written, directed and edited by Dev Patel.",
   },
   {
@@ -142,26 +173,30 @@ export const projects: Project[] = [
     role: "Editor",
     shape: "landscape",
     ...youtube("xCi8siWSiqQ"),
+    poster: "/work/films/barkin-dogs.jpg",
+    // A 16:9 still in the wide home banner: keep the upper part so both actors' heads stay in frame.
+    posterPosition: "50% 30%",
+    featured: true,
     summary: "Barkin’ Dogs, a 48-hour comedy short film directed by Nathan Edward Wright. Edited by Dev Patel.",
   },
 
-  // Youtube
-  { slug: "channel-trailer", category: "youtube-socials", tab: "youtube", title: "Channel Trailer", role: "Editor", shape: "landscape", featured: true },
-  { slug: "travel-vlog", category: "youtube-socials", tab: "youtube", title: "Travel Vlog", role: "Editor", shape: "landscape" },
-  { slug: "tech-review", category: "youtube-socials", tab: "youtube", title: "Tech Review", role: "Editor & Motion", shape: "landscape" },
-  { slug: "podcast-highlights", category: "youtube-socials", tab: "youtube", title: "Podcast Highlights", role: "Editor", shape: "landscape" },
+  // Youtube (client list, 2026-11-23), in the client's order
+  ytVideo("brief-history", "Brief History", "rdB020siG1o"),
+  ytVideo("dhan-intro", "Dhan Intro", "QZXZDz-RP1E"),
+  ytVideo("security-meetings", "Security Meetings", "3GS55lHUf34"),
+  ytVideo("supported-brokers", "Supported Brokers", "yVB9dkYDLIE"),
+  ytVideo("mad-monkey", "Mad Monkey", "u6MF03mHrKg"),
+  ytVideo("sample-video", "Sample Video", "6nzZ7H-7-Jo"),
+  ytVideo("intro-scene", "Intro Scene", "04EWTOiujP4"),
 
-  // Socials
-  { slug: "reel-01", category: "youtube-socials", tab: "socials", title: "Reel 01", shape: "square" },
-  { slug: "reel-02", category: "youtube-socials", tab: "socials", title: "Reel 02", shape: "vertical" },
-  { slug: "reel-03", category: "youtube-socials", tab: "socials", title: "Reel 03", shape: "square" },
-  { slug: "reel-04", category: "youtube-socials", tab: "socials", title: "Reel 04", shape: "square" },
-  { slug: "reel-05", category: "youtube-socials", tab: "socials", title: "Reel 05", shape: "vertical" },
-  { slug: "reel-06", category: "youtube-socials", tab: "socials", title: "Reel 06", shape: "vertical" },
-  { slug: "reel-07", category: "youtube-socials", tab: "socials", title: "Reel 07", shape: "square" },
-  { slug: "reel-08", category: "youtube-socials", tab: "socials", title: "Reel 08", shape: "portrait" },
-  { slug: "reel-09", category: "youtube-socials", tab: "socials", title: "Reel 09", shape: "portrait" },
-  { slug: "reel-10", category: "youtube-socials", tab: "socials", title: "Reel 10", shape: "square" },
+  // Socials (client designs, 2026-11-23). Tall posts first so the masonry columns end evenly.
+  socialPost("cristiano-ronaldo", "Cristiano Ronaldo", "vertical"),
+  socialPost("haaland-record-breaker", "Record Breaker Haaland", "vertical"),
+  socialPost("messi-al-hilal", "Messi’s Al Hilal Offer", "vertical"),
+  socialPost("womens-day", "Happy Women’s Day", "vertical"),
+  socialPost("arsenal-vs-man-city", "Arsenal vs Man City", "square"),
+  socialPost("mesut-ozil", "Mesut Özil’s Career", "square"),
+  socialPost("fifpro-world-xi", "FIFPro World XI", "portrait"),
 
   // Music videos (client list, 2026-11-18)
   {
@@ -172,11 +207,12 @@ export const projects: Project[] = [
     role: "Editor",
     shape: "landscape",
     ...youtube("kvdL5XRVMEQ"),
+    featured: true,
     summary: "The official music video for A$iia’s “Toxic Love”, directed by Irene Garzón Rollán. Edited by Dev Patel.",
   },
 
   // Motion
-  { slug: "logo-reveal", category: "motion-stills", tab: "motion", title: "Logo Reveal", role: "Motion Graphics", shape: "landscape", featured: true },
+  { slug: "logo-reveal", category: "motion-stills", tab: "motion", title: "Logo Reveal", role: "Motion Graphics", shape: "landscape" },
   { slug: "kinetic-type", category: "motion-stills", tab: "motion", title: "Kinetic Type", role: "Motion Graphics", shape: "landscape" },
   { slug: "title-sequence", category: "motion-stills", tab: "motion", title: "Title Sequence", role: "Motion Graphics", shape: "landscape" },
   { slug: "explainer", category: "motion-stills", tab: "motion", title: "Explainer", role: "Animation", shape: "landscape" },

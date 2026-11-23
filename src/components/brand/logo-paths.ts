@@ -13,9 +13,6 @@ export const LOGO_VIEWBOX = `0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`;
  */
 export const LOGO_ROWS = 6;
 
-/** Unit vector along the diagonal cut that separates the two halves (60° from horizontal). */
-export const LOGO_CUT = { x: 0.5, y: 0.866 } as const;
-
 export const LOGO_PATHS = {
   /** Lower-left half (the "d"). Starts at the bottom of the cut. */
   left: "M400.6 346.9L200.3 0L133.2 0L300.1 289L100.3 289L167 173.5L133.6 115.5L0 346.9Z",

@@ -1,5 +1,10 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+# client's original images (web copies live in public/work); anchored with "/" so
+# public/work/socials is still committed (git on Windows matches names case-insensitively)
+/Film Thumbnails/
+/Socials/
+
 # dependencies
 /node_modules
 /.pnp

@@ -29,6 +29,7 @@ npm run build && npm start
 
 ## Editing content
 
+- **Images:** web copies of the client's files live in `public/work/` (`films/` stills up to 3840px wide, `socials/` posts). Keep originals out of the repo; export JPEGs (quality ~88, up to 3840px wide) and reference them as `/work/...`. If a frame crops a poster badly, set `posterPosition` (CSS object-position) on the project.
 - **Projects:** `src/content/projects.ts`. Each project takes a `poster` (image in `/public`), a `vimeoId` / `youtubeId` / `videoSrc` for playback, an optional muted `previewSrc` loop (plays on hover and in the home hero), and `featured: true` to appear on the home slider. Without a poster, a placeholder frame is shown.
 - **Site text, bio, taglines, portrait:** `src/content/site.ts`.
 - **Logo:** the client's DP monogram as SVG path data in `src/components/brand/logo-paths.ts` (traced from their PNG). It plays on the intro screen (`src/components/intro-loader.tsx`), once per browser session, sized so its edges land on whole screen pixels. It is also the site icon: `public/favicon.ico` holds a pixel-fitted frame for each tab size (16, 20, 24, 32, 40, 48, 64px — i.e. 100% to 300% display scaling) and `public/apple-touch-icon.png` (180px) is the iPhone home-screen icon; both are declared in `metadata.icons` in `src/app/layout.tsx`. Each frame is drawn at its own size rather than scaled from one image, which is what keeps it sharp.

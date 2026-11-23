@@ -36,7 +36,9 @@ export function HeroCarousel({ slides }: { slides: Project[] }) {
     <section aria-roledescription="carousel" aria-label="Featured work" className="flex flex-1 flex-col">
       <div
         data-surface="dark"
-        className="relative min-h-[max(56svh,280px)] w-full flex-1 touch-pan-y overflow-hidden bg-ink md:min-h-[max(60svh,420px)]"
+        // At least 2.4:1, the widescreen shape of the client's stills, so they fill it without heads
+        // being cropped; it grows with the screen beyond that. Short screens scroll a little.
+        className="relative min-h-[max(56svh,280px)] w-full flex-1 touch-pan-y overflow-hidden bg-ink md:min-h-[max(60svh,420px,calc(100vw/2.4))]"
         onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
         onPointerLeave={() => setPaused(false)}
       >
@@ -102,8 +104,7 @@ export function HeroCarousel({ slides }: { slides: Project[] }) {
       </div>
 
       {/* The page's one gap everywhere, as in the PDF: nav to slider, slider to button, button to the
-          bottom of the screen. The slider fills the rest of the screen, keeping at least 60% of it (56%
-          on phones). */}
+          bottom of the page. */}
       <div className="container-site page-pb flex items-center justify-between gap-4 pt-(--page-edge)">
         <button type="button" onClick={() => go(-1)} aria-label="Previous project" className="-m-3 p-3">
           <ArrowIcon direction="left" />
