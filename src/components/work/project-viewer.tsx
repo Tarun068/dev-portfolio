@@ -103,6 +103,8 @@ type Props = {
   siblings: Project[];
   /** Prev/next arrows, for the grid categories only (Youtube/Socials, Stills). */
   stepper: boolean;
+  /** The accent title under the media (not for Stills, client request). */
+  showTitle: boolean;
   accent: string;
   categoryTitle: string;
   closeHref: string;
@@ -112,26 +114,29 @@ type Props = {
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Which optional parts the viewer has, so the sequences only animate what is there. */
+type Parts = { arrows: boolean; title: boolean };
+
 // Timings from the O Positive director pages: a black curtain drops from the top, the video slides down
 // into place, the title rises and the Close tab drops in. Closing plays it back the other way and the
 // curtain lifts to reveal the page again. `k` scales every time (0 for reduced motion).
-function openSequence(k: number, arrows: boolean): AnimationSequence {
+function openSequence(k: number, { arrows, title }: Parts): AnimationSequence {
   const sequence: AnimationSequence = [
     ["[data-curtain]", { scaleY: [0, 1] }, { duration: 1 * k, ease: easeOpos }],
     ["[data-media]", { opacity: [0, 1], y: ["-12.5vh", "0vh"] }, { duration: 1.2 * k, ease: easeOutExpo, at: 0.5 * k }],
-    ["[data-title]", { opacity: [0, 1], y: ["50%", "0%"] }, { duration: 1 * k, ease: easeOutExpo, at: 0.7 * k }],
-    ["[data-close]", { opacity: [0, 1], y: ["-100%", "0%"] }, { duration: 1.2 * k, ease: easeOutExpo, at: 0.85 * k }],
   ];
+  if (title) sequence.push(["[data-title]", { opacity: [0, 1], y: ["50%", "0%"] }, { duration: 1 * k, ease: easeOutExpo, at: 0.7 * k }]);
+  sequence.push(["[data-close]", { opacity: [0, 1], y: ["-100%", "0%"] }, { duration: 1.2 * k, ease: easeOutExpo, at: 0.85 * k }]);
   if (arrows) sequence.push(["[data-arrow]", { opacity: [0, 1] }, { duration: 1 * k, ease: easeOutExpo, at: 0.85 * k }]);
   return sequence;
 }
 
-function closeSequence(k: number, arrows: boolean): AnimationSequence {
+function closeSequence(k: number, { arrows, title }: Parts): AnimationSequence {
   const sequence: AnimationSequence = [
     ["[data-close]", { opacity: 0, y: "-100%" }, { duration: 1 * k, ease: easeOpos }],
     ["[data-media]", { opacity: 0, y: "-15vh" }, { duration: 1 * k, ease: easeOpos, at: 0 }],
-    ["[data-title]", { opacity: 0, y: "50%" }, { duration: 1 * k, ease: easeOpos, at: 0 }],
   ];
+  if (title) sequence.push(["[data-title]", { opacity: 0, y: "50%" }, { duration: 1 * k, ease: easeOpos, at: 0 }]);
   if (arrows) sequence.push(["[data-arrow]", { opacity: 0 }, { duration: 0.6 * k, ease: easeOpos, at: 0 }]);
   sequence.push(["[data-curtain]", { scaleY: 0 }, { duration: 1 * k, ease: easeOutExpo, at: 0.5 * k }]);
   return sequence;
@@ -153,7 +158,7 @@ function StepButton({ dir, onStep, className }: { dir: 1 | -1; onStep: (dir: 1 |
 }
 
 /** Full-screen dark project view from the PDF: Close tab on top, media centred, accent title below. */
-export function ProjectViewer({ project, siblings, stepper, accent, categoryTitle, closeHref, mode }: Props) {
+export function ProjectViewer({ project, siblings, stepper, showTitle, accent, categoryTitle, closeHref, mode }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [scope, animate] = useAnimate<HTMLDivElement>();
@@ -172,24 +177,24 @@ export function ProjectViewer({ project, siblings, stepper, accent, categoryTitl
   useLayoutEffect(() => {
     shown.current = true;
     closing.current = false;
-    const controls = animate(openSequence(reducedMotion() ? 0 : 1, canStep));
+    const controls = animate(openSequence(reducedMotion() ? 0 : 1, { arrows: canStep, title: showTitle }));
     closeRef.current?.focus({ preventScroll: true });
     return () => {
       shown.current = false;
       controls.stop();
     };
-  }, [animate, canStep]);
+  }, [animate, canStep, showTitle]);
 
   const close = useCallback(() => {
     if (closing.current) return;
     closing.current = true;
-    animate(closeSequence(reducedMotion() ? 0 : 1, canStep)).then(() => {
+    animate(closeSequence(reducedMotion() ? 0 : 1, { arrows: canStep, title: showTitle })).then(() => {
       // Already gone (e.g. the browser's Back button was used mid-animation).
       if (!shown.current) return;
       if (mode === "modal") router.back();
       else router.push(closeHref);
     });
-  }, [animate, canStep, mode, closeHref, router]);
+  }, [animate, canStep, showTitle, mode, closeHref, router]);
 
   const step = useCallback(
     (dir: 1 | -1) => {
@@ -241,7 +246,16 @@ export function ProjectViewer({ project, siblings, stepper, accent, categoryTitl
       // Spaced like the rest of the site (and PDF pages 3, 6, 7): the page gap from the top to Close,
       // Close to the media, the media to the title's capitals, and the title's baseline to the bottom.
       // --viewer-chrome is everything but the media, so a landscape frame fills the height exactly.
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden text-paper [--viewer-chrome:calc(4*var(--page-edge)_+_var(--viewer-close)_+_0.67*var(--viewer-title))] [--viewer-close:48px] [--viewer-title:34px] md:[--viewer-close:54px] md:[--viewer-title:56px] lg:[--viewer-title:64px]"
+      // Without a title the media ends one gap above the bottom; on phones the arrows' own row
+      // (16px tall) and one more gap sit below it.
+      className={cn(
+        "fixed inset-0 z-50 flex flex-col overflow-hidden text-paper [--viewer-close:48px] [--viewer-title:34px] md:[--viewer-close:54px] md:[--viewer-title:56px] lg:[--viewer-title:64px]",
+        showTitle
+          ? "[--viewer-chrome:calc(4*var(--page-edge)_+_var(--viewer-close)_+_0.67*var(--viewer-title))]"
+          : canStep
+            ? "[--viewer-chrome:calc(4*var(--page-edge)_+_var(--viewer-close)_+_16px)] md:[--viewer-chrome:calc(3*var(--page-edge)_+_var(--viewer-close))]"
+            : "[--viewer-chrome:calc(3*var(--page-edge)_+_var(--viewer-close))]",
+      )}
     >
       <div data-curtain aria-hidden="true" className="absolute inset-0 origin-top bg-ink" style={{ transform: "scaleY(0)" }} />
 
@@ -297,33 +311,41 @@ export function ProjectViewer({ project, siblings, stepper, accent, categoryTitl
         ) : null}
       </div>
 
-      {/* On phones the arrows sit either side of the title instead. */}
-      <div className="container-site relative flex items-center justify-center gap-4">
-        {canStep ? <StepButton dir={-1} onStep={step} className="md:hidden" /> : null}
-        <div data-title className="min-w-0 flex-1" style={{ opacity: 0 }}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={current.slug}
-              className="flex flex-wrap items-baseline justify-center gap-x-3 text-center"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3, ease: easeOutExpo }}
-            >
-              <h2
-                // At line-height 1, Futura's capitals start 0.17em below the box top and the baseline
-                // sits 0.16em above its bottom; the margins put the page gap on those visible edges.
-                className="-mt-[0.17em] mb-[calc(var(--page-edge)-0.16em)] text-(length:--viewer-title) font-semibold leading-none tracking-[-0.01em]"
-                style={{ color: accent }}
+      {showTitle ? (
+        // On phones the arrows sit either side of the title instead.
+        <div className="container-site relative flex items-center justify-center gap-4">
+          {canStep ? <StepButton dir={-1} onStep={step} className="md:hidden" /> : null}
+          <div data-title className="min-w-0 flex-1" style={{ opacity: 0 }}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={current.slug}
+                className="flex flex-wrap items-baseline justify-center gap-x-3 text-center"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3, ease: easeOutExpo }}
               >
-                {current.title}
-              </h2>
-              {current.director ? <span className="text-[16px] md:text-[21px]">directed by {current.director}</span> : null}
-            </motion.div>
-          </AnimatePresence>
+                <h2
+                  // At line-height 1, Futura's capitals start 0.17em below the box top and the baseline
+                  // sits 0.16em above its bottom; the margins put the page gap on those visible edges.
+                  className="-mt-[0.17em] mb-[calc(var(--page-edge)-0.16em)] text-(length:--viewer-title) font-semibold leading-none tracking-[-0.01em]"
+                  style={{ color: accent }}
+                >
+                  {current.title}
+                </h2>
+                {current.director ? <span className="text-[16px] md:text-[21px]">directed by {current.director}</span> : null}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          {canStep ? <StepButton dir={1} onStep={step} className="md:hidden" /> : null}
         </div>
-        {canStep ? <StepButton dir={1} onStep={step} className="md:hidden" /> : null}
-      </div>
+      ) : canStep ? (
+        // No title (Stills): on phones the arrows get their own row under the media, at the content edges.
+        <div className="container-site relative flex items-center justify-between pb-(--page-edge) md:hidden">
+          <StepButton dir={-1} onStep={step} />
+          <StepButton dir={1} onStep={step} />
+        </div>
+      ) : null}
     </div>
   );
 }

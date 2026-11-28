@@ -50,9 +50,9 @@ export function WorkTabs({ id, accent, tabs, projectsByTab }: Props) {
             transition={{ duration: 0.5, ease: easeOutExpo }}
           >
             {tab.layout === "grid" ? (
-              <VideoGrid projects={projectsByTab[tab.id] ?? []} />
+              <VideoGrid projects={projectsByTab[tab.id] ?? []} captions={tab.titles} />
             ) : (
-              <MasonryGrid projects={projectsByTab[tab.id] ?? []} />
+              <MasonryGrid projects={projectsByTab[tab.id] ?? []} captions={tab.titles} />
             )}
           </motion.div>
         </AnimatePresence>

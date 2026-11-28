@@ -2,7 +2,8 @@
  * All portfolio content lives here. Replace the placeholder entries with real
  * projects: add a `poster` image (put files in /public/work/...), a `vimeoId`
  * (or `youtubeId` / `videoSrc`) for playback, and optionally a short muted
- * `previewSrc` loop that plays on hover and in the home hero.
+ * `previewSrc` loop that plays on hover. Home slider projects are `featured` and
+ * carry a `heroClip`.
  */
 
 export type CategorySlug = "films" | "youtube-socials" | "music-videos" | "motion-stills";
@@ -12,7 +13,13 @@ export type Accent = "sun" | "flame" | "sky" | "leaf";
 /** landscape 16:9, vertical 9:16, portrait 4:5, square, wide 2:1; photo 3:2 and photo-tall 2:3 (camera stills). */
 export type Shape = "landscape" | "vertical" | "portrait" | "square" | "wide" | "photo" | "photo-tall";
 
-export type Tab = { id: string; label: string; layout: "grid" | "masonry" };
+export type Tab = {
+  id: string;
+  label: string;
+  layout: "grid" | "masonry";
+  /** Show the projects' titles: over the tiles on hover and under the media in the viewer (default true). */
+  titles?: boolean;
+};
 
 export type Category = {
   slug: CategorySlug;
@@ -43,10 +50,13 @@ export type Project = {
   poster?: string;
   /** Which part of the poster to keep when a frame crops it (CSS object-position), e.g. "30% 50%". */
   posterPosition?: string;
-  /** Seconds into the video where the home banner's muted clip starts (e.g. to skip titles). */
-  clipStart?: number;
   /** Show in the home slider (currently the films and the music video, client request). */
   featured?: boolean;
+  /**
+   * The home slider's muted loop: an MP4 about 1080px tall, an optional 4K copy for large
+   * screens, and the clip's first frame as its poster.
+   */
+  heroClip?: { src: string; large?: string; poster: string };
   summary?: string;
 };
 
@@ -100,13 +110,25 @@ export const categories: Category[] = [
     title: "Stills",
     accent: "leaf",
     layout: "tabs",
-    tabs: [{ id: "stills", label: "Stills", layout: "masonry" }],
+    // No titles on the photos, in the grid or the viewer (client, 2026-11-28): every photo in a
+    // series has the same one.
+    tabs: [{ id: "stills", label: "Stills", layout: "masonry", titles: false }],
     description: "Still photography by Dev Patel: studio sessions and night shoots.",
   },
 ];
 
 /** A YouTube video: plays in the viewer, with its full-size YouTube thumbnail (1280×720) as the poster. */
 const youtube = (id: string) => ({ youtubeId: id, poster: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` });
+
+/**
+ * The client's home slider clip (public/work/clips: web copies with the black bars cropped off;
+ * the originals are in the repo-root /Home_Clips/, not committed). `large` adds the 4K copy.
+ */
+const heroClip = (slug: string, large = false): Project["heroClip"] => ({
+  src: `/work/clips/${slug}.mp4`,
+  large: large ? `/work/clips/${slug}-4k.mp4` : undefined,
+  poster: `/work/clips/${slug}.jpg`,
+});
 
 /** A Youtube-tab video. Titles are cleaned-up versions of the YouTube titles until the client sends final ones. */
 const ytVideo = (slug: string, title: string, id: string): Project => ({
@@ -156,6 +178,7 @@ export const projects: Project[] = [
     ...youtube("D8BByEi_fKE"),
     poster: "/work/films/katie.jpg",
     featured: true,
+    heroClip: heroClip("katie"),
     summary: "Katie, an award-winning 48-hour horror film directed by Nathan Edward Wright. Edited by Dev Patel.",
   },
   {
@@ -168,6 +191,7 @@ export const projects: Project[] = [
     ...youtube("qwPbjjoTsWw"),
     poster: "/work/films/the-rat.jpg",
     featured: true,
+    heroClip: heroClip("the-rat", true),
     summary: "The Rat, an award-winning student crime film directed by Nathan Edward Wright. Edited by Dev Patel, who was also DIT.",
   },
   {
@@ -182,6 +206,7 @@ export const projects: Project[] = [
     // Narrow frames (the slider on phones) keep the man in the hat instead of the empty middle.
     posterPosition: "30% 50%",
     featured: true,
+    heroClip: heroClip("the-visit"),
     summary: "The Visit, a short film written, directed and edited by Dev Patel.",
   },
   {
@@ -196,6 +221,7 @@ export const projects: Project[] = [
     // A 16:9 still in the wide home banner: keep the upper part so both actors' heads stay in frame.
     posterPosition: "50% 30%",
     featured: true,
+    heroClip: heroClip("barkin-dogs", true),
     summary: "Barkin’ Dogs, a 48-hour comedy short film directed by Nathan Edward Wright. Edited by Dev Patel.",
   },
 
@@ -227,6 +253,7 @@ export const projects: Project[] = [
     shape: "landscape",
     ...youtube("kvdL5XRVMEQ"),
     featured: true,
+    heroClip: heroClip("toxic-love"),
     summary: "The official music video for A$iia’s “Toxic Love”, directed by Irene Garzón Rollán. Edited by Dev Patel.",
   },
 

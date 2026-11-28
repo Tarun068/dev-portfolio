@@ -166,6 +166,15 @@ html[data-intro-seen] [data-intro] {
   grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) / 4 - var(--gap) * 0.75);
 }
 
+/* The home banner's clips never show player controls. iOS draws a play button over a video it
+   won't autoplay (Low Power Mode); hide it, the clip's first frame shows instead. */
+.hero-clip::-webkit-media-controls-start-playback-button,
+.hero-clip::-webkit-media-controls-overlay-play-button,
+.hero-clip::-webkit-media-controls {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain::after {
     animation: none;

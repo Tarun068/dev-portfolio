@@ -24,13 +24,19 @@ function GridItem({ index, className, children }: { index: number; className?: s
   );
 }
 
+type GridProps = {
+  projects: Project[];
+  /** Titles over the tiles on hover. */
+  captions?: boolean;
+};
+
 /** Youtube / Motion: two columns of 16:9 frames with hairline gaps. */
-export function VideoGrid({ projects }: { projects: Project[] }) {
+export function VideoGrid({ projects, captions = true }: GridProps) {
   return (
     <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:gap-1.5">
       {projects.map((p, i) => (
         <GridItem key={p.slug} index={i}>
-          <ProjectTile project={p} className="aspect-video w-full" sizes="(min-width: 640px) 50vw, 100vw" />
+          <ProjectTile project={p} caption={captions} className="aspect-video w-full" sizes="(min-width: 640px) 50vw, 100vw" />
         </GridItem>
       ))}
     </div>
@@ -49,13 +55,13 @@ const spans: Record<Shape, string> = {
 };
 
 /** Socials / Stills: mixed-shape masonry. */
-export function MasonryGrid({ projects }: { projects: Project[] }) {
+export function MasonryGrid({ projects, captions = true }: GridProps) {
   return (
     <div className="masonry">
       <div className="masonry-grid">
         {projects.map((p, i) => (
           <GridItem key={p.slug} index={i} className={cn("min-h-0", spans[p.shape])}>
-            <ProjectTile project={p} className="size-full" sizes="(min-width: 768px) 25vw, 50vw" />
+            <ProjectTile project={p} caption={captions} className="size-full" sizes="(min-width: 768px) 25vw, 50vw" />
           </GridItem>
         ))}
       </div>

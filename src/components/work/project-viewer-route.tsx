@@ -15,12 +15,14 @@ export async function ProjectViewerRoute({
   const cat = getCategory(category);
   const project = getProject(category, slug);
   if (!cat || !project) notFound();
+  const tab = cat.tabs?.find((t) => t.id === project.tab);
 
   return (
     <ProjectViewer
       project={project}
       siblings={getProjects(cat.slug, project.tab)}
       stepper={cat.layout === "tabs"}
+      showTitle={tab?.titles ?? true}
       accent={accentHex[cat.accent]}
       categoryTitle={cat.title}
       closeHref={categoryHref(cat.slug)}
