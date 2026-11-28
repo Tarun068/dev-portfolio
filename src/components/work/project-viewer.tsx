@@ -101,7 +101,7 @@ type Props = {
   project: Project;
   /** Projects the arrows step through: the same category (and tab) as `project`. */
   siblings: Project[];
-  /** Prev/next arrows, for Youtube/Socials and Motion/Stills only. */
+  /** Prev/next arrows, for the grid categories only (Youtube/Socials, Stills). */
   stepper: boolean;
   accent: string;
   categoryTitle: string;

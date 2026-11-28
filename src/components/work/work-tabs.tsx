@@ -10,11 +10,14 @@ import { easeOutExpo } from "@/lib/utils";
 type Props = {
   id: string;
   accent: string;
-  tabs: [Tab, Tab];
+  tabs: [Tab] | [Tab, Tab];
   projectsByTab: Record<string, Project[]>;
 };
 
-/** Youtube/Socials and Motion/Stills: the heading words switch between two grids. */
+/**
+ * Grid categories. With two tabs (Youtube/Socials) the heading words switch between the grids;
+ * with one (Stills, while Motion is away) it is a plain heading over a single grid.
+ */
 export function WorkTabs({ id, accent, tabs, projectsByTab }: Props) {
   const [active, setActive] = useState(tabs[0].id);
   const tab = tabs.find((t) => t.id === active) ?? tabs[0];
@@ -23,7 +26,13 @@ export function WorkTabs({ id, accent, tabs, projectsByTab }: Props) {
   return (
     <>
       <div className="container-site">
-        <SectionTitle id={id} accent={accent} items={tabs} active={active} onSelect={setActive} />
+        <SectionTitle
+          id={id}
+          accent={accent}
+          items={tabs}
+          active={active}
+          onSelect={tabs.length > 1 ? setActive : undefined}
+        />
       </div>
       <div className="container-site overflow-x-clip">
         <AnimatePresence mode="wait" initial={false} custom={direction}>

@@ -44,6 +44,8 @@ const spans: Record<Shape, string> = {
   vertical: "col-span-1 row-span-7",
   landscape: "col-span-2 row-span-5",
   wide: "col-span-2 row-span-4",
+  photo: "col-span-2 row-span-5", // 3:2 over two columns (8 x 5 units; crops ~6%)
+  "photo-tall": "col-span-1 row-span-6", // 2:3 in one column (4 x 6 units, exact)
 };
 
 /** Socials / Stills: mixed-shape masonry. */

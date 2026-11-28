@@ -20,8 +20,9 @@ npm run build && npm start
 | --- | --- | --- |
 | `/` | 1 | Full-bleed showreel slider (featured projects), arrows, Download CV |
 | `/work/films`, `/work/music-videos` | 2, 8 | Big rows: thumbnail + oversized title, "directed by", role |
-| `/work/youtube-socials`, `/work/motion-stills` | 4–5, 9–10 | Heading words toggle between a 16:9 grid and a masonry grid |
-| `/work/[category]/[slug]` | 3, 6, 7 | Dark project viewer. Opens as a modal over the grid (intercepted route) and as a full page on direct visits. A black curtain drops in on open and lifts on close (timings from the O Positive reference). Youtube/Socials and Motion/Stills get prev/next arrows, which swap the project in place and update the URL |
+| `/work/youtube-socials` | 4–5 | Heading words toggle between a 16:9 grid (Youtube) and a masonry grid (Socials) |
+| `/work/motion-stills` | 9–10 | "Stills": a masonry grid of the photos. Motion is removed for now; adding a `motion` tab back to the category in `projects.ts` restores the "Motion/Stills" toggle |
+| `/work/[category]/[slug]` | 3, 6, 7 | Dark project viewer. Opens as a modal over the grid (intercepted route) and as a full page on direct visits. A black curtain drops in on open and lifts on close (timings from the O Positive reference). Youtube/Socials and Stills get prev/next arrows, which swap the project in place and update the URL |
 | `/bio` | 11 | Polaroid composition with hand-drawn notes and arrows |
 | `/contact` | 12 | Contact form (server action) |
 

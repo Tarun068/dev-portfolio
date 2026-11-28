@@ -9,7 +9,8 @@ export type CategorySlug = "films" | "youtube-socials" | "music-videos" | "motio
 export type Accent = "sun" | "flame" | "sky" | "leaf";
 
 /** Frame shape. Drives aspect ratios in grids and the modal player. */
-export type Shape = "landscape" | "vertical" | "portrait" | "square" | "wide";
+/** landscape 16:9, vertical 9:16, portrait 4:5, square, wide 2:1; photo 3:2 and photo-tall 2:3 (camera stills). */
+export type Shape = "landscape" | "vertical" | "portrait" | "square" | "wide" | "photo" | "photo-tall";
 
 export type Tab = { id: string; label: string; layout: "grid" | "masonry" };
 
@@ -18,9 +19,9 @@ export type Category = {
   title: string;
   accent: Accent;
   description: string;
-  /** "list" = big rows (Films, Music Videos); "tabs" = two switchable grids. */
+  /** "list" = big rows (Films, Music Videos); "tabs" = grids, switchable by the heading words when there are two. */
   layout: "list" | "tabs";
-  tabs?: [Tab, Tab];
+  tabs?: [Tab] | [Tab, Tab];
 };
 
 export type Project = {
@@ -42,6 +43,8 @@ export type Project = {
   poster?: string;
   /** Which part of the poster to keep when a frame crops it (CSS object-position), e.g. "30% 50%". */
   posterPosition?: string;
+  /** Seconds into the video where the home banner's muted clip starts (e.g. to skip titles). */
+  clipStart?: number;
   /** Show in the home slider (currently the films and the music video, client request). */
   featured?: boolean;
   summary?: string;
@@ -60,6 +63,8 @@ export const shapeRatio: Record<Shape, number> = {
   portrait: 4 / 5,
   square: 1,
   wide: 2,
+  photo: 3 / 2,
+  "photo-tall": 2 / 3,
 };
 
 export const categories: Category[] = [
@@ -89,15 +94,14 @@ export const categories: Category[] = [
     description: "Music videos edited by Dev Patel.",
   },
   {
+    // Motion is removed for now (client, 2026-11-28); the address stays /work/motion-stills so it
+    // can come back as a second tab ("Motion/Stills") without breaking links.
     slug: "motion-stills",
-    title: "Motion/Stills",
+    title: "Stills",
     accent: "leaf",
     layout: "tabs",
-    tabs: [
-      { id: "motion", label: "Motion", layout: "grid" },
-      { id: "stills", label: "Stills", layout: "masonry" },
-    ],
-    description: "Motion graphics, animation and still photography by Dev Patel.",
+    tabs: [{ id: "stills", label: "Stills", layout: "masonry" }],
+    description: "Still photography by Dev Patel: studio sessions and night shoots.",
   },
 ];
 
@@ -124,6 +128,21 @@ const socialPost = (slug: string, title: string, shape: Shape): Project => ({
   kind: "image",
   poster: `/work/socials/${slug}.jpg`,
 });
+
+/** A numbered series of stills (series-01.jpg, series-02.jpg …), opened as images. */
+const photoSeries = (series: string, title: string, shapes: Shape[]): Project[] =>
+  shapes.map((shape, i) => {
+    const slug = `${series}-${String(i + 1).padStart(2, "0")}`;
+    return {
+      slug,
+      category: "motion-stills",
+      tab: "stills",
+      title,
+      shape,
+      kind: "image",
+      poster: `/work/stills/${slug}.jpg`,
+    };
+  });
 
 export const projects: Project[] = [
   // Films (client list, 2026-11-18). Posters are the client's stills (public/work/films, up to 3840px).
@@ -211,22 +230,13 @@ export const projects: Project[] = [
     summary: "The official music video for A$iia’s “Toxic Love”, directed by Irene Garzón Rollán. Edited by Dev Patel.",
   },
 
-  // Motion
-  { slug: "logo-reveal", category: "motion-stills", tab: "motion", title: "Logo Reveal", role: "Motion Graphics", shape: "landscape" },
-  { slug: "kinetic-type", category: "motion-stills", tab: "motion", title: "Kinetic Type", role: "Motion Graphics", shape: "landscape" },
-  { slug: "title-sequence", category: "motion-stills", tab: "motion", title: "Title Sequence", role: "Motion Graphics", shape: "landscape" },
-  { slug: "explainer", category: "motion-stills", tab: "motion", title: "Explainer", role: "Animation", shape: "landscape" },
-
-  // Stills
-  { slug: "still-01", category: "motion-stills", tab: "stills", title: "Still 01", shape: "square", kind: "image" },
-  { slug: "still-02", category: "motion-stills", tab: "stills", title: "Still 02", shape: "vertical", kind: "image" },
-  { slug: "still-03", category: "motion-stills", tab: "stills", title: "Still 03", shape: "wide", kind: "image" },
-  { slug: "still-04", category: "motion-stills", tab: "stills", title: "Still 04", shape: "vertical", kind: "image" },
-  { slug: "still-05", category: "motion-stills", tab: "stills", title: "Still 05", shape: "vertical", kind: "image" },
-  { slug: "still-06", category: "motion-stills", tab: "stills", title: "Still 06", shape: "square", kind: "image" },
-  { slug: "still-07", category: "motion-stills", tab: "stills", title: "Still 07", shape: "portrait", kind: "image" },
-  { slug: "still-08", category: "motion-stills", tab: "stills", title: "Still 08", shape: "square", kind: "image" },
-  { slug: "still-09", category: "motion-stills", tab: "stills", title: "Still 09", shape: "portrait", kind: "image" },
+  // Stills (client photos, 2026-11-28). Web copies in public/work/stills; each series stays together,
+  // ordered so the masonry columns end evenly.
+  ...photoSeries("studio-session", "Studio Session", ["photo", "photo", "photo", "photo", "photo", "photo", "photo", "photo", "photo", "photo"]),
+  ...photoSeries("fire-dancer", "Fire Dancer", [
+    "photo-tall", "photo-tall", "photo", "photo",
+    "photo-tall", "photo-tall", "photo-tall", "photo-tall", "photo-tall", "photo-tall", "photo-tall", "photo-tall",
+  ]),
 ];
 
 export function getCategory(slug: string) {

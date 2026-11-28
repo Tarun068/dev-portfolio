@@ -4,6 +4,7 @@
 # public/work/socials is still committed (git on Windows matches names case-insensitively)
 /Film Thumbnails/
 /Socials/
+/Stills/
 
 # dependencies
 /node_modules
