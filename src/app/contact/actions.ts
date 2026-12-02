@@ -65,7 +65,7 @@ export async function sendMessage(_prev: ContactState, formData: FormData): Prom
   if (!user || !pass || !to) {
     if (process.env.NODE_ENV !== "production") {
       console.info("[contact] Email delivery is not configured. Message received:", values);
-      return { status: "success" };
+      return { status: "success", values };
     }
     return { status: "error", message: "The contact form isn’t connected yet. Please try again later.", values };
   }
@@ -77,5 +77,6 @@ export async function sendMessage(_prev: ContactState, formData: FormData): Prom
     return { status: "error", message: "Something went wrong sending your message. Please try again.", values };
   }
 
-  return { status: "success" };
+  // Sent back so the thank-you message can greet the visitor by name and show their email.
+  return { status: "success", values };
 }

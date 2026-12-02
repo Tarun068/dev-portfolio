@@ -101,9 +101,21 @@ body {
   color: var(--color-ink);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-sky);
-  outline-offset: 3px;
+/* Keyboard focus ring. In the base layer so a component can set its own focus style with
+   utilities (the contact fields use `outline-none`, client request). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 3px;
+  }
+}
+
+/* Contact fields: stop browser autofill from tinting them blue. The colour change is delayed by
+   about a week, so it never shows. */
+.contact-field:is(:autofill, :-webkit-autofill) {
+  transition:
+    background-color 0s 600000s,
+    color 0s 600000s;
 }
 
 /* Tailwind v4 gives buttons the default arrow; clickable buttons should show the hand like links. */

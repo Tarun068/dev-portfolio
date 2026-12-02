@@ -8,9 +8,21 @@ import { cn, easeOutExpo } from "@/lib/utils";
 const fills = ["var(--color-sun)", "var(--color-flame)", "var(--color-sky)", "var(--color-leaf)"];
 let fillCursor = 0;
 
-type Common = { children: React.ReactNode; className?: string };
-type AsLink = Common & { href: string; download?: boolean | string; type?: never; disabled?: never };
-type AsButton = Common & { href?: undefined; download?: never; type?: "button" | "submit"; disabled?: boolean };
+const sizes = {
+  default: "h-[54px] min-w-[168px] px-10 text-[18px] lg:text-[21px]",
+  // Smaller on phones (the home page, client request), the usual size from tablets up.
+  "phone-small": "h-[42px] px-6 text-[16px] md:h-[54px] md:px-10 md:text-[18px] lg:text-[21px]",
+};
+
+type Common = { children: React.ReactNode; className?: string; size?: keyof typeof sizes };
+type AsLink = Common & { href: string; download?: boolean | string; type?: never; disabled?: never; onClick?: never };
+type AsButton = Common & {
+  href?: undefined;
+  download?: never;
+  type?: "button" | "submit";
+  disabled?: boolean;
+  onClick?: () => void;
+};
 
 /** Black block button; hovering floods it with the next brand colour from the pointer position. */
 export function FillButton(props: AsLink | AsButton) {
@@ -25,7 +37,8 @@ export function FillButton(props: AsLink | AsButton) {
   };
 
   const className = cn(
-    "group relative inline-flex h-[54px] min-w-[168px] items-center justify-center overflow-hidden bg-ink px-10 text-[18px] text-paper lg:text-[21px] transition-colors duration-300",
+    "group relative inline-flex items-center justify-center overflow-hidden bg-ink text-paper transition-colors duration-300",
+    sizes[props.size ?? "default"],
     "disabled:cursor-not-allowed disabled:opacity-60",
     fill.on && "text-ink",
     props.className,
@@ -63,7 +76,7 @@ export function FillButton(props: AsLink | AsButton) {
   }
 
   return (
-    <button type={props.type ?? "button"} disabled={props.disabled} className={className} {...handlers}>
+    <button type={props.type ?? "button"} disabled={props.disabled} onClick={props.onClick} className={className} {...handlers}>
       {content}
     </button>
   );

@@ -125,6 +125,7 @@ function WorkMenu({ pathname, open }: { pathname: string; open: boolean }) {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const onHome = pathname === "/";
   const onWork = pathname.startsWith("/work");
   const activeHref =
     pathname === "/" ? "/" : navItems.find((n) => n.href !== "/" && pathname.startsWith(n.href))?.href;
@@ -154,7 +155,9 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main">
-          <ul className="relative grid grid-cols-4 border border-ink">
+          {/* On phones the home page (which has no slider there) stacks the items vertically
+              (client, 2026-12-02); other pages keep the row. */}
+          <ul className={cn("relative grid border border-ink md:grid-cols-4", onHome ? "grid-cols-1" : "grid-cols-4")}>
             {navItems.map((item) => {
               const isActive = activeHref === item.href;
               const isWork = item.href === "/work";

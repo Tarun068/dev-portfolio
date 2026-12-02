@@ -18,7 +18,7 @@ npm run build && npm start
 
 | Route | PDF page | Notes |
 | --- | --- | --- |
-| `/` | 1 | Full-bleed showreel slider (featured projects), arrows, Download CV |
+| `/` | 1 | Full-bleed showreel slider (featured projects), arrows, Download CV. On phones: no slider or arrows (no clip is downloaded), the nav stacks vertically and Download CV is smaller |
 | `/work/films`, `/work/music-videos` | 2, 8 | Big rows: thumbnail + oversized title, "directed by", role |
 | `/work/youtube-socials` | 4–5 | Heading words toggle between a 16:9 grid (Youtube) and a masonry grid (Socials) |
 | `/work/motion-stills` | 9–10 | "Stills": a masonry grid of the photos. Motion is removed for now; adding a `motion` tab back to the category in `projects.ts` restores the "Motion/Stills" toggle |

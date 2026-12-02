@@ -225,14 +225,15 @@ export const projects: Project[] = [
     summary: "Barkin’ Dogs, a 48-hour comedy short film directed by Nathan Edward Wright. Edited by Dev Patel.",
   },
 
-  // Youtube (client list, 2026-11-23), in the client's order
-  ytVideo("brief-history", "Brief History", "rdB020siG1o"),
-  ytVideo("dhan-intro", "Dhan Intro", "QZXZDz-RP1E"),
-  ytVideo("security-meetings", "Security Meetings", "3GS55lHUf34"),
-  ytVideo("supported-brokers", "Supported Brokers", "yVB9dkYDLIE"),
-  ytVideo("mad-monkey", "Mad Monkey", "u6MF03mHrKg"),
-  ytVideo("sample-video", "Sample Video", "6nzZ7H-7-Jo"),
+  // Youtube (client list, 2026-11-23). Order (client, 2026-12-02): Intro Scene, Mad Monkey, Brief
+  // History, Security Meetings first, then the rest as before.
   ytVideo("intro-scene", "Intro Scene", "04EWTOiujP4"),
+  ytVideo("mad-monkey", "Mad Monkey", "u6MF03mHrKg"),
+  ytVideo("brief-history", "Brief History", "rdB020siG1o"),
+  ytVideo("security-meetings", "Security Meetings", "3GS55lHUf34"),
+  ytVideo("dhan-intro", "Dhan Intro", "QZXZDz-RP1E"),
+  ytVideo("supported-brokers", "Supported Brokers", "yVB9dkYDLIE"),
+  ytVideo("sample-video", "Sample Video", "6nzZ7H-7-Jo"),
 
   // Socials (client designs, 2026-11-23). Tall posts first so the masonry columns end evenly.
   socialPost("cristiano-ronaldo", "Cristiano Ronaldo", "vertical"),

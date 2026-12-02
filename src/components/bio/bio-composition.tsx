@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import { DrawnArrows, Scribble, type Curve } from "@/components/bio/doodles";
 import { FillButton } from "@/components/ui/fill-button";
 import { site } from "@/content/site";
-import { useIntroReady } from "@/lib/hooks";
+import { useIntroReady, useMediaQuery } from "@/lib/hooks";
+import { usePointerDrift } from "@/lib/pointer-drift";
 import { cn } from "@/lib/utils";
 
 // Arrow curves in the stage's 1170×800 coordinate space, traced from PDF page 11.
@@ -33,21 +34,32 @@ function Portrait({ className }: { className?: string }) {
   );
 }
 
-/** The one animated piece on the page: drops in, tilts with the pointer and lifts on hover.
-    Flat white frame with no drop shadow, as in the client PDF. */
-function Polaroid({ rx, ry, className }: { rx?: MotionValue<number>; ry?: MotionValue<number>; className?: string }) {
+/**
+ * The one animated piece on the page: drops in, then (with `lean`, on desktop) leans after the
+ * lazily followed mouse exactly like the Films cards (client, 2026-12-02: the earlier tilt and
+ * hover lift moved too much). Flat white frame with no drop shadow, as in the client PDF.
+ */
+function Polaroid({ lean = false, className }: { lean?: boolean; className?: string }) {
   const ready = useIntroReady();
+  // Same conditions and amounts as the Films rows (project-row.tsx), in the same 200px perspective.
+  const tilt = useMediaQuery("(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)") && lean;
+  const { xPercent, yPercent } = usePointerDrift(tilt);
+  const rotateX = useTransform(yPercent, (v) => v / 30);
+  const rotateY = useTransform(xPercent, (v) => v / 30);
+  const driftX = useTransform(xPercent, (v) => `${v / 15}%`);
+
   return (
-    <motion.div
-      className={cn("z-10 bg-white [transform-style:preserve-3d]", className)}
-      style={{ rotateX: rx, rotateY: ry }}
-      initial={{ opacity: 0, y: -80, rotate: -14 }}
-      animate={ready ? { opacity: 1, y: 0, rotate: 0 } : undefined}
-      transition={{ type: "spring", stiffness: 90, damping: 13, delay: 0.15 }}
-      whileHover={{ rotate: 2, scale: 1.02 }}
-    >
-      <Portrait className="absolute left-[5.8%] top-[6.1%] h-[75.1%] w-[88.4%]" />
-    </motion.div>
+    <div className={cn("z-10 [perspective:200px]", className)}>
+      <motion.div
+        className="relative size-full bg-white will-change-transform"
+        style={{ rotateX, rotateY, x: driftX }}
+        initial={{ opacity: 0, y: -80, rotate: -14 }}
+        animate={ready ? { opacity: 1, y: 0, rotate: 0 } : undefined}
+        transition={{ type: "spring", stiffness: 90, damping: 13, delay: 0.15 }}
+      >
+        <Portrait className="absolute left-[5.8%] top-[6.1%] h-[75.1%] w-[88.4%]" />
+      </motion.div>
+    </div>
   );
 }
 
@@ -60,44 +72,22 @@ const hand = "font-hand leading-[0.95] text-ink";
 
 /** Bio page (PDF page 11): polaroid, scribbled notes, drawn arrows and Download CV. */
 export function BioComposition() {
-  // Pointer position over the stage, -0.5..0.5, for the polaroid's 3D tilt.
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 90, damping: 18 });
-  const sy = useSpring(my, { stiffness: 90, damping: 18 });
-  const rotateY = useTransform(sx, [-0.5, 0.5], [-9, 9]);
-  const rotateX = useTransform(sy, [-0.5, 0.5], [7, -7]);
-
-  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  }
-
   return (
     <>
       {/* Desktop: the PDF composition, scaled as one piece via container query units. The stage is cropped
           to what is drawn, from the top of the highest arrow (23.5 of the PDF's 800 units, stroke included)
           to the bottom of the Download CV button (782), so the page centres the visible artwork with equal
           gaps above and below. It shrinks on short screens so the whole piece fits under the header. */}
-      <div
-        className="relative mx-auto hidden aspect-[1170/758.5] w-full max-w-[min(1170px,max(760px,calc((100svh-270px)*1.5425)))] [container-type:inline-size] lg:block"
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => {
-          mx.set(0);
-          my.set(0);
-        }}
-      >
+      <div className="relative mx-auto hidden aspect-[1170/758.5] w-full max-w-[min(1170px,max(760px,calc((100svh-270px)*1.5425)))] [container-type:inline-size] lg:block">
         <DrawnArrows curves={curves} viewBox="0 23.5 1170 758.5" className="absolute inset-0 size-full text-ink" />
 
         {/* Pieces keep their positions as percentages of the PDF's full 1170×800 frame, shifted up by the
             cropped 23.5 units (3.098% of the stage height). */}
-        <div className="absolute inset-x-0 top-[-3.098%] aspect-[1170/800] [perspective:1400px]">
+        <div className="absolute inset-x-0 top-[-3.098%] aspect-[1170/800]">
           <Circle className="absolute left-[85%] top-[5.4%] w-[7.86%]" color="var(--color-sun)" />
           <Circle className="absolute left-[47.5%] top-[68.1%] w-[7.86%]" color="var(--color-flame)" />
 
-          <Polaroid rx={rotateX} ry={rotateY} className="absolute left-[51.45%] top-[12.5%] h-[61.25%] w-[36.9%]" />
+          <Polaroid lean className="absolute left-[51.45%] top-[12.5%] h-[61.25%] w-[36.9%]" />
 
           <div className="absolute left-[28.9%] top-[21.25%] z-20 h-[11.25%] w-[17.1%]">
             <Scribble className="size-full" seed={1} width={200} height={90}>
