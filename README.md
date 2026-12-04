@@ -18,7 +18,7 @@ npm run build && npm start
 
 | Route | PDF page | Notes |
 | --- | --- | --- |
-| `/` | 1 | Full-bleed showreel slider (featured projects), arrows, Download CV. On phones: no slider or arrows (no clip is downloaded), the nav stacks vertically and Download CV is smaller |
+| `/` | 1 | Full-bleed showreel slider (featured projects) from the nav to the bottom of the screen, with the arrows and Download CV on top of the clip. On phones: the slider fills the screen (swipe to change slides; no arrows, Download CV or progress bar), with the name and a menu button over its top; the button opens the full-screen menu (`src/components/mobile-menu.tsx`: Home, Work, Bio, Contact and Download CV) |
 | `/work/films`, `/work/music-videos` | 2, 8 | Big rows: thumbnail + oversized title, "directed by", role |
 | `/work/youtube-socials` | 4–5 | Heading words toggle between a 16:9 grid (Youtube) and a masonry grid (Socials) |
 | `/work/motion-stills` | 9–10 | "Stills": a masonry grid of the photos. Motion is removed for now; adding a `motion` tab back to the category in `projects.ts` restores the "Motion/Stills" toggle |

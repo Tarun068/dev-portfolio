@@ -10,11 +10,17 @@ let fillCursor = 0;
 
 const sizes = {
   default: "h-[54px] min-w-[168px] px-10 text-[18px] lg:text-[21px]",
-  // Smaller on phones (the home page, client request), the usual size from tablets up.
+  // Smaller on phones (the phone menu), the usual size from tablets up.
   "phone-small": "h-[42px] px-6 text-[16px] md:h-[54px] md:px-10 md:text-[18px] lg:text-[21px]",
 };
 
-type Common = { children: React.ReactNode; className?: string; size?: keyof typeof sizes };
+const tones = {
+  ink: "bg-ink text-paper",
+  // White, for buttons over dark media (the home banner).
+  paper: "bg-paper text-ink",
+};
+
+type Common = { children: React.ReactNode; className?: string; size?: keyof typeof sizes; tone?: keyof typeof tones };
 type AsLink = Common & { href: string; download?: boolean | string; type?: never; disabled?: never; onClick?: never };
 type AsButton = Common & {
   href?: undefined;
@@ -24,7 +30,7 @@ type AsButton = Common & {
   onClick?: () => void;
 };
 
-/** Black block button; hovering floods it with the next brand colour from the pointer position. */
+/** Block button (black, or white over media); hovering floods it with the next brand colour from the pointer position. */
 export function FillButton(props: AsLink | AsButton) {
   const [fill, setFill] = useState({ x: 0, y: 0, color: fills[0], on: false });
 
@@ -37,7 +43,8 @@ export function FillButton(props: AsLink | AsButton) {
   };
 
   const className = cn(
-    "group relative inline-flex items-center justify-center overflow-hidden bg-ink text-paper transition-colors duration-300",
+    "group relative inline-flex items-center justify-center overflow-hidden transition-colors duration-300",
+    tones[props.tone ?? "ink"],
     sizes[props.size ?? "default"],
     "disabled:cursor-not-allowed disabled:opacity-60",
     fill.on && "text-ink",

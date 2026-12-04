@@ -226,7 +226,9 @@ export const projects: Project[] = [
   },
 
   // Youtube (client list, 2026-11-23). Order (client, 2026-12-02): Intro Scene, Mad Monkey, Brief
-  // History, Security Meetings first, then the rest as before.
+  // History, Security Meetings first, then the rest as before. Connect 4 EP01 added at the top
+  // (client, 2026-12-04).
+  ytVideo("connect-4-ep01", "Connect 4 EP01", "Vm_BAKRGYE4"),
   ytVideo("intro-scene", "Intro Scene", "04EWTOiujP4"),
   ytVideo("mad-monkey", "Mad Monkey", "u6MF03mHrKg"),
   ytVideo("brief-history", "Brief History", "rdB020siG1o"),

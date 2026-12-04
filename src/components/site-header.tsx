@@ -1,38 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { navItems, site } from "@/content/site";
+import { useLayoutEffect, useRef, useState } from "react";
+import {
+  BurgerIcon,
+  MobileMenu,
+  clickedWithKeyboard,
+  focusQuietly,
+  menuButtonClass,
+  nextMenuTint,
+  quietFocusHandlers,
+  type MenuExit,
+} from "@/components/mobile-menu";
+import { SiteName } from "@/components/site-name";
+import { navItems } from "@/content/site";
 import { accentHex, categories, categoryHref } from "@/content/projects";
+import { useMediaQuery } from "@/lib/hooks";
 import { cn, easeOutExpo } from "@/lib/utils";
-
-function RotatingTagline() {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % site.taglines.length), 4200);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return (
-    <span className="relative block h-[1.35em] overflow-hidden text-[16px] text-caption sm:text-[19px] lg:text-[21px]">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={index}
-          className="block whitespace-nowrap"
-          initial={{ y: "100%", opacity: 0, filter: "blur(6px)" }}
-          animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
-          exit={{ y: "-100%", opacity: 0, filter: "blur(6px)" }}
-          transition={{ duration: 0.7, ease: easeOutExpo }}
-        >
-          {site.taglines[index]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
 
 // The Work sub-menu opens on hover (or focus) on every page as plain text under the Work tab.
 const menuVariants = {
@@ -125,39 +111,70 @@ function WorkMenu({ pathname, open }: { pathname: string; open: boolean }) {
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const onHome = pathname === "/";
-  const onWork = pathname.startsWith("/work");
-  const activeHref =
-    pathname === "/" ? "/" : navItems.find((n) => n.href !== "/" && pathname.startsWith(n.href))?.href;
+  // The page in the main slot. Opening a project over a page changes the address but not this, so the
+  // header underneath the viewer stays as it was.
+  const segment = useSelectedLayoutSegment();
+  const section = segment === null ? "/" : `/${segment}`;
+  const onHome = section === "/";
+  const onWork = section === "/work";
+  const activeHref = navItems.find((n) => n.href === section)?.href;
 
   // Hover dropdown for Work. Keyed to the pathname so it closes after navigating.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const workOpen = openAt === pathname;
 
+  // Phones, home page (client, 2026-12-04): the header sits over the full-screen clips, with a burger
+  // for the full-screen menu instead of the nav. Like the Work dropdown, the menu belongs to the
+  // address it was opened at, so it closes once a page chosen in it is shown.
+  const wide = useMediaQuery("(min-width: 768px)");
+  const phoneHome = onHome && !wide;
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState<{
+    at: string;
+    origin: { x: number; y: number };
+    tint: string;
+    /** Opened with a tap, not the keyboard. */
+    tapped: boolean;
+  } | null>(null);
+  const [menuExit, setMenuExit] = useState<MenuExit>("close");
+  const menuOpen = menu !== null && menu.at === pathname && !wide;
+
+  const openMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setMenuExit("close");
+    setMenu({
+      at: pathname,
+      origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
+      tint: nextMenuTint(),
+      tapped: !clickedWithKeyboard(e),
+    });
+  };
+  const closeMenu = (keyboard: boolean) => {
+    setMenuExit("close");
+    setMenu(null);
+    focusQuietly(burgerRef.current, !keyboard);
+  };
+
   return (
     // The gap under the header is measured from the bottom of the nav, like the client PDF: side by side,
     // the row is exactly as tall as the nav (54px) and the taller name + tagline block hangs into the gap.
-    <header className="container-site relative z-40 py-(--page-edge)">
-      <div className="flex flex-col gap-5 md:h-[54px] md:flex-row md:items-start md:justify-between">
-        <Link href="/" className="group block w-fit" aria-label={`${site.name} — home`}>
-          <span className="block text-[34px] font-semibold leading-[1] tracking-[-0.01em] sm:text-[40px] lg:text-[48px]">
-            {site.name.split("").map((ch, i) => (
-              <span
-                key={i}
-                className="inline-block transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-[0.12em]"
-                style={{ transitionDelay: `${i * 22}ms` }}
-              >
-                {ch === " " ? " " : ch}
-              </span>
-            ))}
-          </span>
-          <RotatingTagline />
-        </Link>
+    <header
+      className={cn(
+        "container-site relative z-40 py-(--page-edge)",
+        // Over the clips: white, and only the name and burger take taps (the rest goes to the slide).
+        onHome && "max-md:pointer-events-none max-md:absolute max-md:inset-x-0 max-md:top-0 max-md:text-paper",
+      )}
+    >
+      <div
+        className={cn(
+          "flex flex-col gap-5 md:h-[54px] md:flex-row md:items-start md:justify-between",
+          onHome && "max-md:flex-row max-md:items-start max-md:justify-between",
+        )}
+      >
+        <SiteName className="pointer-events-auto" taglineClassName={onHome ? "max-md:text-paper/80" : undefined} />
 
-        <nav aria-label="Main">
-          {/* On phones the home page (which has no slider there) stacks the items vertically
-              (client, 2026-12-02); other pages keep the row. */}
-          <ul className={cn("relative grid border border-ink md:grid-cols-4", onHome ? "grid-cols-1" : "grid-cols-4")}>
+        <nav aria-label="Main" className={cn(onHome && "max-md:hidden")}>
+          <ul className="relative grid grid-cols-4 border border-ink">
             {navItems.map((item) => {
               const isActive = activeHref === item.href;
               const isWork = item.href === "/work";
@@ -187,7 +204,9 @@ export function SiteHeader() {
                   >
                     {isActive ? (
                       <motion.span
-                        layoutId="nav-active"
+                        // Not shared while the nav is hidden (phone home), so on the next page the
+                        // block appears in place rather than flying in from the corner.
+                        layoutId={phoneHome ? undefined : "nav-active"}
                         className="absolute -inset-px bg-ink"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
@@ -223,7 +242,37 @@ export function SiteHeader() {
             </ul>
           ) : null}
         </nav>
+
+        {onHome ? (
+          <button
+            ref={burgerRef}
+            type="button"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen ? "site-menu" : undefined}
+            onClick={openMenu}
+            className={cn(menuButtonClass, "md:hidden")}
+            {...quietFocusHandlers}
+          >
+            <BurgerIcon />
+          </button>
+        ) : null}
       </div>
+
+      <AnimatePresence custom={menuExit} onExitComplete={() => setMenu(null)}>
+        {menuOpen ? (
+          <MobileMenu
+            key="menu"
+            activeHref={activeHref}
+            origin={menu.origin}
+            tint={menu.tint}
+            quietFocus={menu.tapped}
+            onClose={closeMenu}
+            onNavigate={() => setMenuExit("navigate")}
+          />
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }
