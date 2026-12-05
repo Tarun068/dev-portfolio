@@ -14,11 +14,6 @@ import { easeCine, easeOutExpo } from "@/lib/utils";
 /** How the menu leaves: closing back into its button, or fading over the page just opened. */
 export type MenuExit = "close" | "navigate";
 
-/** Each time the menu opens, the next brand colour sweeps in just ahead of the white panel. */
-const tints = [accentHex.sun, accentHex.flame, accentHex.sky, accentHex.leaf];
-let tintCursor = 0;
-export const nextMenuTint = () => tints[tintCursor++ % tints.length];
-
 /** Each page's colour, shown as the title dot behind its first letter (in the brand's order). */
 const itemAccent: Record<string, string> = {
   "/": accentHex.sun,
@@ -81,16 +76,17 @@ type Point = { x: number; y: number };
 const circle = (radius: string, { x, y }: Point) => `circle(${radius} at ${x}px ${y}px)`;
 
 /**
- * A layer that grows out of the menu button as a circle and shrinks back into it. 150% of the
- * screen's (normalised) diagonal covers it from any point. Leaving for another page, it fades instead.
+ * The panel grows out of the menu button as a circle and shrinks back into it (once its contents
+ * have faded). 150% of the screen's (normalised) diagonal covers it from any point. Leaving for
+ * another page, it fades instead.
  */
-const sweep = (origin: Point, openDelay: number, closeDelay: number): Variants => ({
+const reveal = (origin: Point): Variants => ({
   hidden: { clipPath: circle("0%", origin) },
-  shown: { clipPath: circle("150%", origin), transition: { duration: 0.7, ease: easeCine, delay: openDelay } },
+  shown: { clipPath: circle("150%", origin), transition: { duration: 0.7, ease: easeCine } },
   exit: (how: MenuExit) =>
     how === "navigate"
       ? { opacity: 0, transition: { duration: 0.4, ease: "easeOut" } }
-      : { clipPath: circle("0%", origin), transition: { duration: 0.55, ease: easeCine, delay: closeDelay } },
+      : { clipPath: circle("0%", origin), transition: { duration: 0.55, ease: easeCine, delay: 0.12 } },
 });
 
 const fade: Variants = {
@@ -112,8 +108,6 @@ type Props = {
   activeHref?: string;
   /** The menu button's centre (viewport px). */
   origin: Point;
-  /** The brand colour that sweeps in first. */
-  tint: string;
   /** Opened with a tap rather than the keyboard: no focus ring on the close button. */
   quietFocus: boolean;
   /** `keyboard`: closed with a key (Esc, or Enter on a control), so focus returns visibly. */
@@ -123,13 +117,14 @@ type Props = {
 };
 
 /**
- * Full-screen phone menu, after nshaps.com (client, 2026-12-04) in the site's own look: it opens out
- * of the burger as a circle (a brand colour leading the white panel), the name stays where it was
- * with a close button over the burger, and the pages are set as large centred titles (Work without
- * its categories, client 2026-12-04). The current page carries its coloured dot, as the page titles
- * do. Download CV sits at the bottom (the phone home has no button of its own).
+ * Full-screen phone menu, after nshaps.com (client, 2026-12-04) in the site's own look: the white
+ * panel opens out of the burger as a circle (no colour sweep ahead of it, client 2026-12-05), the
+ * name stays where it was with a close button over the burger, and the pages are set as large
+ * centred titles (Work without its categories, client 2026-12-04). The current page carries its
+ * coloured dot, as the page titles do. Download CV sits at the bottom (the phone home has no button
+ * of its own).
  */
-export function MobileMenu({ activeHref, origin, tint, quietFocus, onClose, onNavigate }: Props) {
+export function MobileMenu({ activeHref, origin, quietFocus, onClose, onNavigate }: Props) {
   const reduced = useReducedMotion();
   const present = useIsPresent();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -198,22 +193,10 @@ export function MobileMenu({ activeHref, origin, tint, quietFocus, onClose, onNa
       className="pointer-events-auto fixed inset-0 md:hidden"
       onKeyDown={trapTab}
     >
-      {reduced ? null : (
-        <motion.div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{ background: tint }}
-          variants={sweep(origin, 0, 0.2)}
-          initial="hidden"
-          animate="shown"
-          exit="exit"
-        />
-      )}
-
       <motion.div
         data-lenis-prevent
         className="absolute inset-0 flex flex-col overflow-y-auto overscroll-contain bg-paper text-ink"
-        variants={reduced ? fade : sweep(origin, 0.07, 0.12)}
+        variants={reduced ? fade : reveal(origin)}
         initial="hidden"
         animate="shown"
         exit="exit"
@@ -277,7 +260,7 @@ export function MobileMenu({ activeHref, origin, tint, quietFocus, onClose, onNa
         </motion.nav>
 
         <motion.div className="container-site page-pb flex shrink-0 justify-center pt-(--page-edge)" {...rise(0.65)}>
-          <FillButton href={site.cvPath} download size="phone-small">
+          <FillButton href={site.cvPath} newTab size="phone-small">
             Download CV
           </FillButton>
         </motion.div>

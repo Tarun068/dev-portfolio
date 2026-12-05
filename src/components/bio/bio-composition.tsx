@@ -113,7 +113,7 @@ export function BioComposition() {
         </div>
 
         <div className="absolute bottom-0 left-[48.7%] -translate-x-1/2">
-          <FillButton href={site.cvPath} download className="min-w-[234px]">
+          <FillButton href={site.cvPath} newTab className="min-w-[234px]">
             Download CV
           </FillButton>
         </div>
@@ -147,7 +147,7 @@ export function BioComposition() {
           <p className="mt-5">{site.bio[1]}</p>
         </div>
 
-        <FillButton href={site.cvPath} download className="mt-10 min-w-[220px]">
+        <FillButton href={site.cvPath} newTab className="mt-10 min-w-[220px]">
           Download CV
         </FillButton>
       </div>

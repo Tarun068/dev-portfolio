@@ -21,10 +21,17 @@ const tones = {
 };
 
 type Common = { children: React.ReactNode; className?: string; size?: keyof typeof sizes; tone?: keyof typeof tones };
-type AsLink = Common & { href: string; download?: boolean | string; type?: never; disabled?: never; onClick?: never };
+type AsLink = Common & {
+  href: string;
+  /** Open in a new tab: the CV, so the PDF shows in the browser instead of downloading (client, 2026-12-05). */
+  newTab?: boolean;
+  type?: never;
+  disabled?: never;
+  onClick?: never;
+};
 type AsButton = Common & {
   href?: undefined;
-  download?: never;
+  newTab?: never;
   type?: "button" | "submit";
   disabled?: boolean;
   onClick?: () => void;
@@ -61,16 +68,27 @@ export function FillButton(props: AsLink | AsButton) {
         animate={{ scale: fill.on ? 1 : 0 }}
         transition={{ duration: 0.55, ease: easeOutExpo }}
       />
-      <span className="relative z-10">{props.children}</span>
+      <span className="relative z-10">
+        {props.children}
+        {props.newTab ? <span className="sr-only"> (opens in a new tab)</span> : null}
+      </span>
     </>
   );
 
   const handlers = { onPointerEnter: track(true), onPointerLeave: track(false) };
 
   if (props.href !== undefined) {
-    if (props.download !== undefined || !props.href.startsWith("/")) {
+    // A new tab or another site gets a plain link: Link is for this site's own pages (it would treat a
+    // file such as the CV as one).
+    if (props.newTab || !props.href.startsWith("/")) {
       return (
-        <a href={props.href} download={props.download} className={className} {...handlers}>
+        <a
+          href={props.href}
+          target={props.newTab ? "_blank" : undefined}
+          rel={props.newTab ? "noopener" : undefined}
+          className={className}
+          {...handlers}
+        >
           {content}
         </a>
       );

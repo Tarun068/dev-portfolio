@@ -149,7 +149,7 @@ export function HeroCarousel({ slides }: { slides: Project[] }) {
           </button>
 
           {/* md: so it outranks the size's own min-width (classes aren't merged). */}
-          <FillButton href={site.cvPath} download tone="paper" className="pointer-events-auto md:min-w-[234px]">
+          <FillButton href={site.cvPath} newTab tone="paper" className="pointer-events-auto md:min-w-[234px]">
             Download CV
           </FillButton>
 

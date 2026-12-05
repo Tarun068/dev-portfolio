@@ -10,7 +10,6 @@ import {
   clickedWithKeyboard,
   focusQuietly,
   menuButtonClass,
-  nextMenuTint,
   quietFocusHandlers,
   type MenuExit,
 } from "@/components/mobile-menu";
@@ -132,7 +131,6 @@ export function SiteHeader() {
   const [menu, setMenu] = useState<{
     at: string;
     origin: { x: number; y: number };
-    tint: string;
     /** Opened with a tap, not the keyboard. */
     tapped: boolean;
   } | null>(null);
@@ -145,7 +143,6 @@ export function SiteHeader() {
     setMenu({
       at: pathname,
       origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
-      tint: nextMenuTint(),
       tapped: !clickedWithKeyboard(e),
     });
   };
@@ -266,7 +263,6 @@ export function SiteHeader() {
             key="menu"
             activeHref={activeHref}
             origin={menu.origin}
-            tint={menu.tint}
             quietFocus={menu.tapped}
             onClose={closeMenu}
             onNavigate={() => setMenuExit("navigate")}
