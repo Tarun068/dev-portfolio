@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HeroClip } from "@/components/home/hero-clip";
 import { ArrowIcon } from "@/components/ui/arrow-icon";
 import { FillButton } from "@/components/ui/fill-button";
@@ -28,8 +28,20 @@ const SLIDE_TRANSITION_S = 1.4;
  * Phones (client, 2026-12-04, after nshaps.com): the slider fills the screen, with the name and the
  * menu button over its top (site-header.tsx); swiping changes the slide. No arrows (client,
  * 2026-12-02), no Download CV (it is in the menu) and no progress bar (client, 2026-12-04).
+ * Coming back to home from another section starts the slider again from the first clip (client,
+ * 2026-12-11). A project opened from the banner shows over the page, so closing it returns to the
+ * same slide.
  */
 export function HeroCarousel({ slides }: { slides: Project[] }) {
+  // Next keeps the page mounted but hidden while another section is shown (React Activity), so the
+  // slider would carry on where it was. Hiding the page runs this cleanup: the new key replaces the
+  // slider while it is still hidden, so the page comes back on the first clip from its start.
+  const [visit, setVisit] = useState(0);
+  useLayoutEffect(() => () => setVisit((v) => v + 1), []);
+  return <Slider key={visit} slides={slides} />;
+}
+
+function Slider({ slides }: { slides: Project[] }) {
   const [[index, direction], setSlide] = useState<[number, number]>([0, 1]);
   const [paused, setPaused] = useState(false);
   // Once the browser refuses to autoplay (e.g. iOS Low Power Mode), slides fall back to the timer.

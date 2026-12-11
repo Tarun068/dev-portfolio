@@ -46,8 +46,9 @@ export function HeroClip({ project, eager, play, endLead = 0, progress, onEnd, o
     if (played === 1) onEnd?.();
   });
 
-  // Play only while the banner is shown. The home page stays mounted (hidden) when the visitor
-  // moves to another page; the cleanup pauses it there, and it resumes when the page is back.
+  // Play only while the banner is shown. The cleanup pauses it while a project is open over the page
+  // (it resumes on closing) and when the visitor moves to another section: the home page stays
+  // mounted there, hidden, and HeroCarousel starts the slider over for their return.
   useEffect(() => {
     const video = ref.current;
     if (!video || !active) return;
